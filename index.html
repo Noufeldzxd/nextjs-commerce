@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بوابة NOUFELDZX1 للخدمات انمي اوميغا</title>
+    <!-- تحميل Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <!-- Load Tone.js for audio effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #ff6a6a; /* لون أحمر فاخر */
+            --dark-bg: #0a0a0a;
+            --card-bg: #242424;
+            --sidebar-bg: #1c1c1c;
+        }
+        body {
+            /* استخدام خط Inter للوظائف الفنية و Cairo للعناوين والنصوص العربية */
+            font-family: 'Cairo', 'Inter', sans-serif;
+            direction: rtl;
+            color: #e4e4e7;
+            overflow-x: hidden;
+            display: flex;
+            
+            /* خلفية متحركة (Subtle Animated Background) */
+            background: linear-gradient(-45deg, var(--dark-bg), #18181b, var(--dark-bg), #242424);
+            background-size: 400% 400%;
+            animation: subtle-pan 25s ease infinite; /* حركة سلسة وبطيئة */
+        }
+        @keyframes subtle-pan {
+            0% { background-position: 0% 0%; }
+            50% { background-position: 100% 100%; }
+            100% { background-position: 0% 0%; }
+        }
+        
+        /* تصميم الشريط الجانبي الفاخر */
+        .sidebar {
+            background-color: var(--sidebar-bg);
+            min-height: 100vh;
+            width: 280px;
+            padding: 1.5rem;
+            position: fixed;
+            top: 0;
+            right: 0;
+            z-index: 50;
+            transform: translateX(0);
+            transition: transform 0.3s ease-in-out;
+            box-shadow: -5px 0 20px rgba(255, 106, 106, 0.15); 
+        }
+        .sidebar.hidden-mobile {
+            transform: translateX(100%);
+        }
+        @media (min-width: 1024px) {
+            .sidebar {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-right: 280px; 
+            }
+        }
+        .main-content {
+            flex-grow: 1;
+            padding: 1.5rem;
+            transition: margin-right 0.3s ease-in-out;
+        }
+        .container-card {
+            background-color: var(--card-bg); 
+            border: 1px solid var(--primary-color);
+            box-shadow: 0 5px 20px rgba(255, 106, 106, 0.2); 
+        }
+        .chat-message {
+            max-width: 85%;
+        }
+        .user-message {
+            background-color: #3b3b3b;
+            border-radius: 1rem 1rem 0.5rem 1rem;
+            align-self: flex-end;
+        }
+        .ai-message {
+            background-color: var(--primary-color);
+            border-radius: 1rem 1rem 1rem 0.5rem;
+            align-self: flex-start;
+        }
+        .loading-spinner {
+            border-top-color: #fff;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .image-gen-card {
+            background-color: var(--card-bg);
+            border: 2px solid var(--primary-color);
+            box-shadow: 0 10px 30px rgba(255, 106, 106, 0.3);
+        }
+        .image-gen-button:hover {
+            background-color: #e05656;
+        }
+        .image-gen-placeholder {
+            min-height: 300px;
+        }
+        .dev-info-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #3b3b3b;
+        }
+        .dev-info-item:last-child {
+            border-bottom: none;
+        }
+        .blog-content h3 {
+            font-size: 1.75rem; /* 28px */
+            font-weight: 800;
+            margin-top: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--primary-color);
+        }
+        .blog-content h4 {
+            font-size: 1.5rem; /* 24px */
+            font-weight: 700;
+            margin-top: 1.5rem;
+            margin-bottom: 0.75rem;
+            color: #ccc;
+        }
+        .blog-content ul {
+            list-style-type: none;
+            padding-right: 0;
+            margin-right: 0;
+            space-y: 0.5rem;
+        }
+        .blog-content li {
+            position: relative;
+            padding-right: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+        .blog-content li::before {
+            content: '•';
+            color: var(--primary-color);
+            font-weight: 900;
+            position: absolute;
+            right: 0;
+            top: 0;
+            font-size: 1.25rem;
+            line-height: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- زر التبديل (Mobile Only) -->
+    <button id="menuToggle" class="lg:hidden fixed top-4 right-4 z-50 p-3 bg-red-600 text-white rounded-full shadow-lg">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16m-7 6h7" />
+        </svg>
+    </button>
+
+    <!-- القائمة الجانبية (Sidebar) -->
+    <aside id="sidebar" class="sidebar hidden-mobile lg:block">
+        <div class="text-center mb-10 border-b pb-4 border-gray-600">
+            <h1 class="text-2xl font-extrabold text-[var(--primary-color)] drop-shadow-lg">بوابة NOUFELDZX1</h1>
+            <p class="text-sm text-gray-400 mt-1">خدمات انمي أوميغا</p>
+        </div>
+
+        <nav>
+            <ul class="space-y-3 font-medium">
+                <!-- المساعد الذكي -->
+                <li class="p-3 rounded-xl bg-[var(--primary-color)] text-white cursor-pointer transition duration-300" onclick="showSection('chatSection')">
+                    <span class="text-xl">🤖</span> المساعد الذكي
+                </li>
+                <!-- مدونة تاريخ أوميغا (جديد) -->
+                <li class="p-3 rounded-xl hover:bg-[#374251] cursor-pointer transition duration-300" onclick="showSection('omegaBlogSection')">
+                    <span class="text-xl">📜</span> تاريخ تأسيس أوميغا
+                </li>
+                <!-- مولد الصور -->
+                <li class="p-3 rounded-xl hover:bg-[#374251] cursor-pointer transition duration-300" onclick="showSection('imageGenSection')">
+                    <span class="text-xl">🎨</span> مولد صور (4x)
+                </li>
+                <!-- الروابط الخارجية -->
+                <li class="p-3 rounded-xl hover:bg-[#374251] cursor-pointer transition duration-300" onclick="showSection('linksSection')">
+                    <span class="text-xl">🌐</span> روابط القراءة والتحميل
+                </li>
+                <!-- معلومات المطور -->
+                <li class="p-3 rounded-xl hover:bg-[#374251] cursor-pointer transition duration-300" onclick="showSection('developerInfoSection')">
+                    <span class="text-xl">👨‍💻</span> معلومات المطور
+                </li>
+            </ul>
+        </nav>
+        
+        <div class="absolute bottom-6 w-full pr-10">
+            <p class="text-xs text-gray-500 text-center border-t pt-4 border-gray-600">Powered by Google Gemini & Imagen</p>
+        </div>
+    </aside>
+
+    <!-- المحتوى الرئيسي -->
+    <main id="mainContent" class="main-content w-full lg:mr-72">
+        <h1 class="text-4xl sm:text-5xl font-extrabold text-white mb-8 drop-shadow-lg">بوابة NOUFELDZX1 للخدمات انمي اوميغا</h1>
+        
+        <!-- ############################# -->
+        <!-- 1. قسم: المساعد الذكي (Chat) -->
+        <!-- ############################# -->
+        <div id="chatSection" class="section-content space-y-8">
+            <h2 class="text-3xl font-bold text-gray-100">المساعد الذكي</h2>
+            
+            <div id="chatBox" class="flex flex-col space-y-4 h-[60vh] overflow-y-auto p-4 rounded-xl container-card">
+                <!-- رسالة ترحيب أولية -->
+                <div class="ai-message p-3 shadow-md">
+                    <p class="font-bold text-black/90">Noufel DZ X1:</p>
+                    <p class="text-black/80">مرحباً! أنا خبير في البرمجة والتقنية والأخلاق. كيف يمكنني مساعدتك اليوم؟</p>
+                    <button class="text-xs text-black/70 mt-1 p-1 rounded hover:text-black transition" onclick="playTTS('مرحباً! أنا خبير في البرمجة والتقنية والأخلاق. كيف يمكنني مساعدتك اليوم؟')">
+                        استمع 🔊
+                    </button>
+                </div>
+                <!-- هنا تظهر رسائل الدردشة -->
+            </div>
+
+            <div class="flex space-x-2 space-x-reverse">
+                <input type="text" id="chatInput" placeholder="اكتب سؤالك هنا..." class="flex-grow p-4 rounded-xl bg-[#374251] border border-gray-600 focus:ring-[var(--primary-color)] focus:border-[var(--primary-color)] outline-none text-white placeholder-gray-400">
+                <button id="sendButton" class="w-24 py-3 px-4 bg-[var(--primary-color)] text-white font-bold rounded-xl hover:bg-[#e05656] transition duration-300 disabled:opacity-50">
+                    إرسال
+                </button>
+            </div>
+        </div>
+        
+        <!-- ########################################### -->
+        <!-- 2. قسم: مدونة تاريخ تأسيس أوميغا -->
+        <!-- ########################################### -->
+        <div id="omegaBlogSection" class="section-content hidden space-y-8">
+            <h2 class="text-3xl font-bold text-gray-100">مدونة: تاريخ تأسيس أوميغا 📜</h2>
+            
+            <div class="container-card p-6 sm:p-8 rounded-xl space-y-6 blog-content">
+                
+                <h3 class="text-3xl font-extrabold text-[var(--primary-color)] text-center pb-2 border-b-2 border-gray-700">انمي أوميغا: إمبراطورية المتعة والإبداع</h3>
+                
+                <p class="text-lg leading-relaxed text-gray-300">
+                    هي إمبراطورية تأسست يوم الأحد 2/6/2022 لتكون عالماً شامخاً يجتمع فيه عشاق الأنمي والأوتاكو تحت راية واحدة. 
+                    تأسست هذه المملكة على مبدأ المتعة والإبداع، لتجعل من نفسها ساحة تزدهر فيها روح التحدي والمنافسة.
+                    وتعتمد الإمبراطورية على نظام الفرق، حيث يمتلك كل فريق مكانة محورية ودوراً مهماً داخلها في بناء المجد ويشارك في الحروب والمعارك والمسابقات التي تُقام داخل أرجائها لتصنع من كل عضو محارباً ينتمي لعرش انمي أوميغا.
+                </p>
+
+                <h4>نظام أنمي أوميغا:</h4>
+                
+                <div class="bg-[#1c1c1c] p-4 rounded-xl border border-gray-700">
+                    <h5 class="text-xl font-extrabold text-[var(--primary-color)] mb-2">٭亗 الإدارة الـعـلـيـا 亗٭</h5>
+                    <p class="text-gray-400 leading-relaxed">
+                        تتولى الإدارة العليا مهام قيادة المجموعة وتوجيه مسارها إذ تمثل السلطة العليا وصاحبة الكلمة الفصل في صياغة القرارات المصيرية ورسم السياسات الكبرى. 
+                        فهي القلب النابض للمجموعة ومصدر قوتها الداخلية والمسؤولة عن ترسيخ ركائزها وتعزيز مكانتها بما يضمن استمرار تفوقها.
+                    </p>
+                </div>
+
+                <h4>أقسام انمي أوميغا:</h4>
+                <ul class="space-y-4 pr-0">
+                    <li>
+                        <span class="font-bold text-gray-200">أكاديمية التصميم:</span> حيث تعليم الأعضاء جميع أنواع التصاميم لتفيدهم في الحروب والمسابقات واكتساب خبرة كبيرة.
+                    </li>
+                    <li>
+                        <span class="font-bold text-gray-200">أكاديمية التدريب:</span> تدريب القادة لبرامج تدريبية متقدمة تركز على ترسيخ أسس التنظيم داخل الفريق وصقل مهاراتهم القيادية عبر إكسابهم خبرات عملية في إدارة الفرق وبناء هياكلها الفاعلة، بالإضافة إلى تعريفهم بمبادئ تنشيط الأداء الجماعي والتعامل مع التحديات والصراعات الداخلية.
+                    </li>
+                    <li>
+                        <span class="font-bold text-gray-200">قـسـم الاعلام:</span> نشر أهم أخبار ترايم في الواجهة ليعرف الأعضاء ما الأشياء الجديدة التي حلت على أوميغا.
+                    </li>
+                    <li>
+                        <span class="font-bold text-gray-200">قـسـم الصـحـافـة:</span> مقابلات صحافية مع الأعضاء الذين تميزوا داخل الإمبراطورية وتشجيعهم في المواصلة.
+                    </li>
+                    <li>
+                        <span class="font-bold text-gray-200">قـسـم التـرفيـة:</span> متعة للأعضاء الداخلية والواجهة، حيث ينشر هذا القسم في الواجهة ترفيهات وأسئلة وأشياء أخرى كثيرة.
+                    </li>
+                    <li>
+                        <span class="font-bold text-gray-200">قـسـم الأمــــــــــــــن:</span> يتكون من 3 فروع: الشرطة، المحكمة، والبوابة.
+                    </li>
+                </ul>
+
+                <p class="text-center text-xl text-gray-100 font-bold pt-4 border-t border-gray-700 mt-6">
+                    انضموا لنا ماذا تنتظرون! هنا عنصر المتعة والاستمتاع وبالتوفيق للجميع.
+                </p>
+                
+                <!-- زر زيارة المجموعة -->
+                <div class="pt-6 text-center">
+                    <a href="https://facebook.com/groups/533151014926853/" target="_blank" class="inline-block w-full sm:w-auto">
+                        <button class="w-full sm:w-72 py-4 px-6 bg-blue-600 text-white font-bold text-lg rounded-xl hover:bg-blue-700 transition duration-300 shadow-xl shadow-blue-600/30 flex items-center justify-center mx-auto">
+                            <span class="ml-2 text-2xl">🔗</span> زيارة مجموعة الفيسبوك
+                        </button>
+                    </a>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ####################################################### -->
+        <!-- 3. قسم: مولد الصور الاحترافي (4x Imagen 3.0) -->
+        <!-- ####################################################### -->
+        <div id="imageGenSection" class="section-content hidden space-y-8">
+            <h2 class="text-3xl font-bold text-gray-100">مولد صور (4x) وصنع الشعارات</h2>
+            
+            <div class="image-gen-card w-full p-6 sm:p-8 rounded-3xl space-y-6">
+                
+                <header class="text-center">
+                    <h3 class="text-3xl font-extrabold text-[var(--primary-color)] mb-2 drop-shadow-lg">توليد احترافي (Imagen 3.0)</h3>
+                    <p class="text-md text-gray-300">نرجو إدخال وصفك **باللغة الإنجليزية** لضمان أفضل دقة وجودة فنية (4 صور دفعة واحدة).</p>
+                </header>
+        
+                <!-- منطقة الإدخال والتحكم -->
+                <section class="space-y-4">
+                    <label for="imagePrompt" class="block text-lg font-semibold text-gray-200">الوصف المطلوب (بالإنجليزية):</label>
+                    <!-- الوصف الافتراضي المعزز -->
+                    <textarea id="imagePrompt" 
+                              rows="3" 
+                              placeholder="An advanced humanoid robot, highly detailed, holding a weathered red skateboard..." 
+                              class="w-full p-4 rounded-xl bg-[#374251] border border-gray-600 focus:ring-[var(--primary-color)] focus:border-[var(--primary-color)] outline-none text-white placeholder-gray-400 text-base"
+                    >An advanced humanoid robot, highly detailed, holding a weathered red skateboard, centered in a moody cyberpunk alleyway, dramatically lit by deep neon signs, cinematic professional photo, 8k resolution, volumetric light.</textarea>
+                    
+                    <p class="text-sm text-gray-400 mt-2">
+                        **للحصول على أفضل النتائج، أضف تفاصيل النمط (مثل: cinematic, oil painting, 4k, bokeh, Unreal Engine).**
+                    </p>
+        
+                    <button id="generateImageButton" 
+                            class="image-gen-button w-full py-3 px-6 bg-[var(--primary-color)] text-white font-bold rounded-xl hover:bg-[#e05656] transition duration-300 shadow-lg shadow-[var(--primary-color)]/40 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center">
+                        <svg id="imageButtonIcon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ml-2">
+                            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><circle cx="9" cy="9" r="2"></circle><path d="M21 15l-5-5L5 21"></path>
+                        </svg>
+                        توليد 4 صور الآن
+                    </button>
+                </section>
+        
+                <!-- منطقة عرض الصور والحالة -->
+                <section>
+                    <p id="imageStatusMessage" class="text-center text-xl font-medium mb-6 transition duration-300"></p>
+                    
+                    <div id="imageResults" class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <p id="imagePlaceholder" class="col-span-full text-center text-gray-500 p-10 border border-dashed border-gray-700 rounded-xl image-gen-placeholder">ستظهر الصور التي تم توليدها هنا (4 صور). يرجى إدخال وصف قوي الآن!</p>
+                        <!-- هنا ستُضاف الصور آلياً -->
+                    </div>
+                </section>
+        
+            </div>
+        </div>
+        
+        <!-- ########################################### -->
+        <!-- 4. قسم: الروابط الخارجية (Links) -->
+        <!-- ########################################### -->
+        <div id="linksSection" class="section-content hidden space-y-8">
+            <h2 class="text-3xl font-bold text-gray-100">روابط القراءة والتحميل 🌐</h2>
+            
+            <div class="container-card p-6 rounded-xl space-y-4">
+                <p class="text-lg text-gray-300">هنا ستجد أهم الروابط لخدمات الأوميغا والموارد الخارجية:</p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    
+                    <!-- الزر المطلوب: تحميل بيكسلاب اوميغا دراغون -->
+                    <a href="https://mgx-s6rv5iqxs5m.mgx.world/" target="_blank" class="block w-full">
+                        <button class="w-full py-4 px-6 bg-green-600 text-white font-bold rounded-xl hover:bg-green-700 transition duration-300 shadow-md flex items-center justify-center">
+                            <span class="text-2xl ml-2">⬇️</span> تحميل بيكسلاب اوميغا دراغون
+                        </button>
+                    </a>
+                    
+                    <a href="https://quran.ksu.edu.sa/m.php#aya=114_1" target="_blank" class="block w-full">
+                        <button class="w-full py-4 px-6 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition duration-300 shadow-md flex items-center justify-center">
+                            <span class="text-2xl ml-2">📖</span> قراءة القرآن الكريم
+                        </button>
+                    </a>
+                    
+                    <a href="https://hizomanga.net/novels/" target="_blank" class="block w-full">
+                        <button class="w-full py-4 px-6 bg-purple-600 text-white font-bold rounded-xl hover:bg-purple-700 transition duration-300 shadow-md flex items-center justify-center">
+                            <span class="text-2xl ml-2">📚</span> قراءة الروايات والمانهوا
+                        </button>
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ########################################### -->
+        <!-- 5. قسم: معلومات المطور (Developer Info) -->
+        <!-- ########################################### -->
+        <div id="developerInfoSection" class="section-content hidden space-y-8">
+            <h2 class="text-3xl font-bold text-gray-100">بطاقة المطور 👨‍💻</h2>
+            
+            <div class="container-card p-8 rounded-xl space-y-6">
+                <p class="text-lg text-[var(--primary-color)] font-extrabold border-b pb-3 border-gray-700">Noufel dz x1 VIP</p>
+
+                <div class="space-y-4">
+                    <div class="dev-info-item">
+                        <span class="text-gray-400">الاسم الكامل:</span>
+                        <span class="text-white font-medium">Noufel</span>
+                    </div>
+                    <div class="dev-info-item">
+                        <span class="text-gray-400">اللقب المعروف:</span>
+                        <span class="text-white font-medium">dz x1 VIP</span>
+                    </div>
+                    <div class="dev-info-item">
+                        <span class="text-gray-400">البلد:</span>
+                        <span class="text-white font-medium">الجزائر 🇩🇿</span>
+                    </div>
+                    <div class="dev-info-item">
+                        <span class="text-gray-400">المهنة:</span>
+                        <span class="text-white font-medium">أمن سيبراني</span>
+                    </div>
+                    <div class="dev-info-item">
+                        <span class="text-gray-400">الهواية:</span>
+                        <span class="text-white font-medium">برمجة وتطوير</span>
+                    </div>
+                </div>
+
+                <p class="text-sm text-gray-500 pt-4 border-t border-gray-700">هذه البوابة تم تطويرها كمنصة خدمات متكاملة.</p>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- منطق JavaScript العام -->
+    <script>
+        // ******************************************************************
+        // ملاحظة مهمة: إذا كنت تستضيف هذا الملف خارج بيئة Canvas،
+        // يجب عليك إدخال مفتاح Gemini API الخاص بك هنا بين علامتي التنصيص
+        // ******************************************************************
+        let chatHistory = [];
+        // تم وضع المفتاح الجزئي الذي أرسلته. يرجى التأكد من استبداله بالمفتاح الكامل والصحيح.
+        const apiKey = "AIzaSyDWWtesucHFIbgxvEwP7wP1kkzN3IRAgo"; // <--- الرجاء لصق المفتاح الكامل هنا!
+        // ******************************************************************
+        
+        const MAX_RETRIES = 5;
+        const INITIAL_DELAY_MS = 1000;
+        
+        // =========================================================
+        // وظائف الواجهة والتحكم في التنقل
+        // =========================================================
+
+        document.getElementById('menuToggle').addEventListener('click', () => {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('hidden-mobile');
+        });
+
+        function showSection(sectionId) {
+            document.querySelectorAll('.section-content').forEach(section => {
+                section.classList.add('hidden');
+            });
+            document.getElementById(sectionId).classList.remove('hidden');
+
+            // إخفاء الشريط الجانبي في وضع الجوال بعد النقر
+            const sidebar = document.getElementById('sidebar');
+            if (window.innerWidth < 1024) {
+                 sidebar.classList.add('hidden-mobile');
+            }
+        }
+
+        // إظهار قسم الدردشة عند التحميل
+        document.addEventListener('DOMContentLoaded', () => {
+            showSection('chatSection');
+        });
+
+        // =========================================================
+        // وظائف الصوت (TTS)
+        // =========================================================
+
+        const synth = new Tone.Synth().toDestination();
+        const pcmToWav = (pcm, sampleRate) => {
+            // Function to convert PCM audio data to WAV format
+            const buffer = new ArrayBuffer(44 + pcm.length * 2);
+            const view = new DataView(buffer);
+
+            // Write WAV header
+            const writeString = (str) => {
+                for (let i = 0; i < str.length; i++) view.setUint8(i, str.charCodeAt(i));
+            };
+
+            // RIFF chunk
+            writeString('RIFF');
+            view.setUint32(4, 36 + pcm.length * 2, true);
+            writeString('WAVE');
+            
+            // FMT chunk
+            writeString('fmt ');
+            view.setUint32(16, 16, true); // Sub-chunk size
+            view.setUint16(20, 1, true); // Audio format (1 = PCM)
+            view.setUint16(22, 1, true); // Number of channels (1)
+            view.setUint32(24, sampleRate, true); // Sample rate
+            view.setUint32(28, sampleRate * 2, true); // Byte rate
+            view.setUint16(32, 2, true); // Block align (2 bytes per sample)
+            view.setUint16(34, 16, true); // Bits per sample (16 bit)
+
+            // Data chunk
+            writeString('data');
+            view.setUint32(40, pcm.length * 2, true);
+
+            // Write PCM data
+            let offset = 44;
+            for (let i = 0; i < pcm.length; i++, offset += 2) {
+                view.setInt16(offset, pcm[i], true);
+            }
+
+            return new Blob([view], { type: 'audio/wav' });
+        };
+        const base64ToArrayBuffer = (base64) => {
+            const binaryString = atob(base64);
+            const len = binaryString.length;
+            const bytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) {
+                bytes[i] = binaryString.charCodeAt(i);
+            }
+            return bytes.buffer;
+        };
+
+        async function playTTS(text) {
+            try {
+                // Remove previous error message
+                const oldError = document.getElementById('tts-error');
+                if (oldError) oldError.remove();
+
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+                
+                const payload = {
+                    contents: [{ parts: [{ text: text }] }],
+                    generationConfig: {
+                        responseModalities: ["AUDIO"],
+                        speechConfig: {
+                            voiceConfig: { prebuiltVoiceConfig: { voiceName: "Rasalgethi" } } 
+                        }
+                    },
+                    model: "gemini-2.5-flash-preview-tts"
+                };
+
+                const response = await fetchWithRetry(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                const result = await response.json();
+                const part = result?.candidates?.[0]?.content?.parts?.[0];
+                const audioData = part?.inlineData?.data;
+                const mimeType = part?.inlineData?.mimeType;
+
+                if (audioData && mimeType && mimeType.startsWith("audio/L16")) {
+                    const sampleRateMatch = mimeType.match(/rate=(\d+)/);
+                    if (!sampleRateMatch) throw new Error("Could not determine sample rate.");
+                    const sampleRate = parseInt(sampleRateMatch[1], 10);
+                    
+                    const pcmData = base64ToArrayBuffer(audioData);
+                    const pcm16 = new Int16Array(pcmData);
+                    
+                    const wavBlob = pcmToWav(pcm16, sampleRate);
+                    const audioUrl = URL.createObjectURL(wavBlob);
+                    
+                    const audio = new Audio(audioUrl);
+                    audio.play();
+
+                } else {
+                     throw new Error(result.error?.message || "فشل توليد الصوت: تحقق من مفتاح API أو قيود النموذج.");
+                }
+
+            } catch (error) {
+                console.error("TTS Error:", error);
+                const errorDiv = document.createElement('div');
+                errorDiv.id = 'tts-error';
+                errorDiv.className = 'text-red-400 text-sm mt-2 text-center';
+                errorDiv.textContent = `فشل تشغيل الصوت: ${error.message}`;
+                document.getElementById('chatSection').appendChild(errorDiv);
+            }
+        }
+        
+        // =========================================================
+        // وظائف الدردشة (Gemini Flash)
+        // =========================================================
+
+        const chatInput = document.getElementById('chatInput');
+        const sendButton = document.getElementById('sendButton');
+        const chatBox = document.getElementById('chatBox');
+
+        function appendMessage(role, text) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `chat-message p-3 shadow-md ${role === 'user' ? 'user-message' : 'ai-message'}`;
+
+            if (role === 'ai') {
+                const parts = text.split('\n');
+                const htmlText = parts.map(p => `<p>${p}</p>`).join('');
+
+                messageDiv.innerHTML = `
+                    <p class="font-bold text-black/90">Noufel DZ X1:</p>
+                    <div class="text-black/80">${htmlText}</div>
+                    <button class="text-xs text-black/70 mt-1 p-1 rounded hover:text-black transition" onclick="playTTS(decodeURIComponent('${encodeURIComponent(text)}'))">
+                        استمع 🔊
+                    </button>
+                `;
+            } else {
+                messageDiv.innerHTML = `<p class="font-bold text-gray-200">أنت:</p><p class="text-gray-100">${text}</p>`;
+            }
+
+            chatBox.appendChild(messageDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        async function sendMessage() {
+            const prompt = chatInput.value.trim();
+            if (!prompt) return;
+
+            appendMessage('user', prompt);
+            chatInput.value = '';
+            sendButton.disabled = true;
+            sendButton.textContent = '...';
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            chatHistory.push({ role: "user", parts: [{ text: prompt }] });
+
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+            
+            const payload = {
+                contents: chatHistory,
+                systemInstruction: {
+                    parts: [{ text: "أنت مساعد ذكي اسمه Noufel dz x1. أنت خبير في البرمجة، والتقنية، والأخلاق. ردودك يجب أن تكون مفيدة، واضحة، ومهذبة، ومكتوبة باللغة العربية الفصحى. استخدم الرموز التعبيرية عند اللزوم." }]
+                },
+                tools: [{ "google_search": {} }] 
+            };
+
+            try {
+                const response = await fetchWithRetry(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                const result = await response.json();
+                const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                if (text) {
+                    appendMessage('ai', text);
+                    chatHistory.push({ role: "model", parts: [{ text: text }] });
+                } else {
+                    const errorMessage = result.error?.message || "فشل الرد. تحقق من مفتاح API أو وجود مشاكل في الاتصال.";
+                    appendMessage('ai', `عذراً، حدث خطأ: ${errorMessage}`);
+                }
+
+            } catch (error) {
+                console.error("Chat Error:", error);
+                appendMessage('ai', `عذراً، حدث خطأ في الاتصال: ${error.message}.`);
+            } finally {
+                sendButton.disabled = false;
+                sendButton.textContent = 'إرسال';
+            }
+        }
+
+        sendButton.addEventListener('click', sendMessage);
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+
+        // =========================================================
+        // وظائف مولد الصور الاحترافي (Imagen 3.0)
+        // =========================================================
+        const generateImageButton = document.getElementById('generateImageButton');
+        const imagePrompt = document.getElementById('imagePrompt');
+        const imageResultsDiv = document.getElementById('imageResults');
+        const imageStatusMessage = document.getElementById('imageStatusMessage');
+        const imagePlaceholder = document.getElementById('imagePlaceholder');
+        const imageButtonIcon = document.getElementById('imageButtonIcon');
+
+        function updateImageStatus(message, type = 'yellow') {
+            imageStatusMessage.textContent = message;
+            imageStatusMessage.classList.remove('hidden', 'text-yellow-400', 'text-red-400', 'text-green-400');
+            imageStatusMessage.classList.add(`text-${type}-400`);
+            if (type !== 'red' && type !== 'yellow') {
+                 setTimeout(() => imageStatusMessage.classList.add('hidden'), 4000);
+            }
+        }
+        
+        async function generateImages() {
+            const prompt = imagePrompt.value.trim();
+            if (!prompt) {
+                updateImageStatus("الرجاء إدخال وصف لتبدأ التوليد.", 'red');
+                return;
+            }
+
+            // تفعيل حالة التحميل وتعطيل الزر
+            generateImageButton.disabled = true;
+            imagePlaceholder.classList.add('hidden');
+            imageResultsDiv.innerHTML = ''; // مسح النتائج القديمة
+            updateImageStatus("جاري توليد 4 صور... يرجى الانتظار قد تستغرق العملية 30-60 ثانية.", 'yellow');
+
+            // إضافة سبينر (مؤشر التحميل)
+            imageButtonIcon.innerHTML = `<div class="loading-spinner w-6 h-6 border-4 border-gray-400 rounded-full border-b-transparent"></div>`;
+
+            // إعداد واجهة API لـ Imagen 3.0 (predict endpoint)
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=${apiKey}`;
+            const payload = {
+                instances: {
+                    prompt: prompt,
+                },
+                parameters: {
+                    sampleCount: 4, // 4 صور
+                }
+            };
+
+            try {
+                const response = await fetchWithRetry(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                const result = await response.json();
+                
+                const predictions = result?.predictions;
+
+                if (predictions && predictions.length > 0) {
+                    predictions.forEach((prediction, index) => {
+                        const base64Data = prediction.bytesBase64Encoded;
+                        if (base64Data) {
+                            const imageUrl = `data:image/png;base64,${base64Data}`;
+                            
+                            // إنشاء عنصر الصورة
+                            const imageDiv = document.createElement('div');
+                            imageDiv.className = 'w-full aspect-square overflow-hidden rounded-xl shadow-2xl transition duration-500 hover:scale-[1.02] bg-[#374251] border border-gray-700';
+                            imageDiv.innerHTML = `
+                                <img src="${imageUrl}" 
+                                     alt="الصورة المولدة رقم ${index + 1}" 
+                                     class="w-full h-full object-cover"
+                                >
+                            `;
+                            imageResultsDiv.appendChild(imageDiv);
+                        }
+                    });
+
+                    updateImageStatus("تم توليد 4 صور بنجاح! 🚀", 'green');
+                } else {
+                    // في حال عدم وجود توقعات صالحة
+                    const errorMessage = result.error?.message || "فشل التوليد. لم يتم إرجاع أي صور صالحة. قد يكون الوصف غير واضح أو ينتهك سياسات الاستخدام.";
+                    throw new Error(errorMessage);
+                }
+
+            } catch (error) {
+                console.error("Image Generation Error:", error);
+                 let displayMessage = `فشل التوليد. رسالة الخطأ: ${error.message}.`;
+
+                if (error.message.includes('429') || error.message.includes('Rate limit exceeded')) {
+                    displayMessage = `لقد تجاوزت الحد الأقصى للطلبات المسموح بها حالياً. يرجى الانتظار لمدة 5-10 دقائق والمحاولة مجدداً.`;
+                }
+
+                updateImageStatus(displayMessage, 'red');
+                imagePlaceholder.classList.remove('hidden');
+
+            } finally {
+                // استعادة حالة الزر
+                generateImageButton.disabled = false;
+                imageButtonIcon.innerHTML = `<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><circle cx="9" cy="9" r="2"></circle><path d="M21 15l-5-5L5 21"></path>`;
+            }
+        }
+
+        generateImageButton.addEventListener('click', generateImages);
+        
+        // =========================================================
+        // دالة المساعدة للـ Fetch مع (Exponential Backoff)
+        // =========================================================
+
+        async function fetchWithRetry(url, options, retries = 0) {
+            try {
+                const response = await fetch(url, options);
+                if (!response.ok) {
+                    const errorBody = await response.json();
+                    const errorMessage = errorBody.error?.message || `HTTP error! Status: ${response.status}`;
+                    
+                    if (response.status === 429 && retries < MAX_RETRIES) {
+                        // console.warn(`429 Error: Rate limit exceeded, retrying in ${INITIAL_DELAY_MS * Math.pow(2, retries)}ms...`);
+                        throw new Error("Rate limit exceeded, retrying...");
+                    }
+                    throw new Error(errorMessage);
+                }
+                return response;
+            } catch (error) {
+                if (error.message.includes("Rate limit exceeded") && retries < MAX_RETRIES) {
+                    const delay = INITIAL_DELAY_MS * Math.pow(2, retries);
+                    // console.log(`Retrying API call in ${delay}ms... (Attempt ${retries + 1})`);
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    return fetchWithRetry(url, options, retries + 1);
+                }
+                throw error; 
+            }
+        }
+
+    </script>
+</body>
+</html>
